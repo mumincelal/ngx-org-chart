@@ -1,0 +1,6 @@
+# These packages ship prebuilt binaries, so their install scripts are not needed.
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false

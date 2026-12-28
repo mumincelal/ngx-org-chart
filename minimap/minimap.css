@@ -1,0 +1,53 @@
+:host {
+  box-sizing: border-box;
+  display: block;
+  width: 12rem;
+  height: 8rem;
+  padding: 0.5rem;
+  border: 1px solid var(--ngx-org-card-border-color, light-dark(#d3d8e2, #3c4353));
+  border-radius: 0.5rem;
+  background: var(--ngx-org-card-background, light-dark(#ffffff, #1f242e));
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: pointer;
+  /* Moves the view instead of scrolling the page. */
+  touch-action: none;
+}
+
+/* The chart grows from the right there. */
+svg:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+.nodes {
+  fill: var(--ngx-org-connector-color, light-dark(#8b93a5, #747e95));
+}
+
+.selected,
+.view {
+  fill: var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+}
+
+.view {
+  fill-opacity: 0.12;
+  stroke: var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+
+@media (forced-colors: active) {
+  .nodes {
+    fill: CanvasText;
+  }
+
+  .selected,
+  .view {
+    fill: Highlight;
+    stroke: Highlight;
+  }
+}

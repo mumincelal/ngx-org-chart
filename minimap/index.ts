@@ -1,0 +1,1 @@
+export { NgxOrgChartMinimap } from './minimap';

@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm test
+      - run: pnpm build
+      - run: npm pack ./dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: ngx-org-chart-*.tgz
+
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm exec ng test --configuration browser --browsers=${{ matrix.browser }}Headless
+
+  # Installs the packed library in a new app, the way its users do.
+  install:
+    needs: check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        angular: [21, 22]
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - run: npx --yes @angular/cli@${{ matrix.angular }} new app --defaults --skip-git --ai-config=none
+      - run: npm install ../ngx-org-chart-*.tgz
+        working-directory: app
+      - name: Use the chart
+        working-directory: app
+        run: |
+          cat > src/app/app.ts <<'APP'
+          import { Component } from '@angular/core';
+          import { NgxOrgChart, NgxOrgChartCard, OrgChartNode } from 'ngx-org-chart';
+          import { downloadOrgChart } from 'ngx-org-chart/export';
+          import { NgxOrgChartMinimap } from 'ngx-org-chart/minimap';
+
+          @Component({
+            selector: 'app-root',
+            imports: [NgxOrgChart, NgxOrgChartCard, NgxOrgChartMinimap],
+            template: `
+              <ngx-org-chart #chart [nodes]="nodes">
+                <ng-template [ngxOrgChartCard]="nodes" let-node>{{ node.data.name }}</ng-template>
+              </ngx-org-chart>
+              <ngx-org-chart-minimap [chart]="chart" />
+              <button (click)="save(chart)">Save</button>
+            `,
+          })
+          export class App {
+            readonly nodes: OrgChartNode[] = [{ id: '1', data: { name: 'Root' } }];
+            readonly save = (chart: NgxOrgChart) => downloadOrgChart(chart, 'chart.png');
+          }
+          APP
+      - run: npx ng build
+        working-directory: app
