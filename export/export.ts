@@ -106,8 +106,9 @@ export async function downloadOrgChart<T>(
 let shadowCheck: Promise<boolean> | undefined;
 
 /**
- * Safari misplaces shadows when it draws a file onto a canvas. It gets them right in a bitmap,
- * but only at the original size, so the file has to have the final size already.
+ * Safari misplaces shadows when it draws a file onto a canvas, and WebKit on Linux does so when
+ * the file is scaled. Both get them right in a bitmap, but only at the original size, so the file
+ * has to have the final size already.
  */
 function paintsShadowsRight(): Promise<boolean> {
   shadowCheck ??= (async () => {
@@ -121,8 +122,10 @@ function paintsShadowsRight(): Promise<boolean> {
       ),
       0,
       0,
+      16,
+      16,
     );
-    return context.getImageData(4, 6, 1, 1).data[0] > 0;
+    return context.getImageData(8, 14, 1, 1).data[0] > 0;
   })();
   return shadowCheck;
 }

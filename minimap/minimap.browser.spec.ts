@@ -1,7 +1,7 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import axe from 'axe-core';
-import { NgxOrgChart, OrgChartNode } from 'ngx-org-chart';
+import { NgxOrgChart, OrgChartNode, OrgChartTheme } from 'ngx-org-chart';
 import { server } from 'vitest/browser';
 
 import { NgxOrgChartMinimap } from './minimap';
@@ -27,6 +27,7 @@ const NODES: OrgChartNode[] = [
       <ngx-org-chart
         #chart
         [nodes]="nodes()"
+        [theme]="theme()"
         [(zoom)]="zoom"
         [(selectedIds)]="selectedIds"
         [style.height.px]="250"
@@ -42,6 +43,7 @@ const NODES: OrgChartNode[] = [
 })
 class Host {
   readonly nodes = signal(NODES);
+  readonly theme = signal<OrgChartTheme>('default');
   readonly zoom = signal(1);
   readonly selectedIds = signal<readonly string[]>([]);
   readonly dir = signal<'ltr' | 'rtl'>('ltr');
@@ -97,6 +99,20 @@ describe(`NgxOrgChartMinimap in ${server.browser}`, () => {
     expect(find('.view')).toBeNull();
   });
 
+  it('has the theme of its chart', async () => {
+    const looks = () =>
+      ['ngx-org-chart-minimap', '.node'].map(
+        (selector) => getComputedStyle(find(selector)).backgroundColor,
+      );
+    const before = looks();
+    expect(before[0]).toBe(before[1]);
+    host.theme.set('ocean');
+    await settle();
+    const after = looks();
+    expect(after[0]).toBe(after[1]);
+    expect(after[0]).not.toBe(before[0]);
+  });
+
   describe.each(['ltr', 'rtl'] as const)('%s', (dir) => {
     beforeEach(async () => {
       host.dir.set(dir);
@@ -119,10 +135,11 @@ describe(`NgxOrgChartMinimap in ${server.browser}`, () => {
       find('.scroller').scrollLeft = 0;
       await settle();
       const side = dir === 'rtl' ? 'right' : 'left';
-      expect(find('.view').getBoundingClientRect()[side]).toBeCloseTo(
-        find('path.nodes').getBoundingClientRect()[side],
-        0,
-      );
+      const distance =
+        find('.view').getBoundingClientRect()[side] -
+        find('path.nodes').getBoundingClientRect()[side];
+      // Firefox includes the outline of the view, which is 1.5 pixels wide.
+      expect(Math.abs(distance)).toBeLessThan(1);
     });
 
     it('goes where it is clicked', async () => {

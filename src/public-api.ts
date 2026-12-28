@@ -14,6 +14,7 @@ export type {
   OrgChartRect,
   OrgChartSelectionMode,
   OrgChartSize,
+  OrgChartTheme,
 } from './lib/model';
 export { NgxOrgChart } from './lib/ngx-org-chart';
 export { NgxOrgChartCard } from './lib/ngx-org-chart-card';

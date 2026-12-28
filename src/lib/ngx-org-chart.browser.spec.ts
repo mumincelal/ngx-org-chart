@@ -10,6 +10,7 @@ import {
   OrgChartConnectorShape,
   OrgChartDirection,
   OrgChartNode,
+  OrgChartTheme,
 } from './model';
 import { NgxOrgChart } from './ngx-org-chart';
 import { NgxOrgChartCard } from './ngx-org-chart-card';
@@ -40,7 +41,8 @@ const NODES: OrgChartNode[] = [
   template: `
     <button type="button" id="before">Before</button>
     <ngx-org-chart
-      [style.color-scheme]="theme()"
+      [style.color-scheme]="mode()"
+      [theme]="theme()"
       [(nodes)]="nodes"
       [movable]="movable()"
       [loadChildren]="loadChildren"
@@ -83,7 +85,8 @@ class Host {
   readonly direction = signal<OrgChartDirection>('vertical');
   readonly shape = signal<OrgChartConnectorShape>('elbow');
   readonly marker = signal<OrgChartConnectorMarker>('none');
-  readonly theme = signal<'light' | 'dark'>('light');
+  readonly mode = signal<'light' | 'dark'>('light');
+  readonly theme = signal<OrgChartTheme>('default');
   readonly custom = signal(false);
   readonly selectedIds = signal<readonly string[]>([]);
   readonly collapsedIds = signal<readonly string[]>([]);
@@ -295,14 +298,15 @@ describe(`NgxOrgChart in ${server.browser}`, () => {
     toggle('3').scrollIntoView({ block: 'center', inline: 'center' });
     await settle();
 
-    const before = toggle('3').getBoundingClientRect();
+    // The button gets wider when it shows a number, so compare its middle.
+    const before = centerX(toggle('3'));
+    const { top } = toggle('3').getBoundingClientRect();
     for (const visible of [16 + 6, 20 + 6, 16 + 6]) {
       toggle('3').click();
       await settle();
       expect(cards().length).toBe(visible);
-      const after = toggle('3').getBoundingClientRect();
-      expect(Math.abs(after.top - before.top)).toBeLessThan(2);
-      expect(Math.abs(after.left - before.left)).toBeLessThan(2);
+      expect(Math.abs(toggle('3').getBoundingClientRect().top - top)).toBeLessThan(2);
+      expect(Math.abs(centerX(toggle('3')) - before)).toBeLessThan(2);
     }
   });
 
@@ -321,11 +325,68 @@ describe(`NgxOrgChart in ${server.browser}`, () => {
     expect(getComputedStyle(root().querySelector('path.connector')!).stroke).toBe('rgb(1, 2, 3)');
   });
 
-  describe.each(['light', 'dark'] as const)('accessibility in the %s theme', (theme) => {
+  describe.each([
+    'ocean',
+    'forest',
+    'sunset',
+    'mono',
+    'corporate',
+    'executive',
+    'paper',
+    'glass',
+  ] as const)('the %s theme', (theme) => {
+    const accent = () => getComputedStyle(card('b')).borderTopColor;
+
+    it('changes the colors, but neither sizes nor custom properties', async () => {
+      host.selectedIds.set(['b']);
+      await settle();
+      const before = {
+        accent: accent(),
+        width: card('b').offsetWidth,
+        height: card('b').offsetHeight,
+      };
+      host.theme.set(theme);
+      await settle();
+      expect(accent()).not.toBe(before.accent);
+      expect(card('b').offsetWidth).toBe(before.width);
+      expect(card('b').offsetHeight).toBe(before.height);
+      root().style.setProperty('--ngx-org-accent-color', 'rgb(1, 2, 3)');
+      expect(accent()).toBe('rgb(1, 2, 3)');
+    });
+
+    it.each(['light', 'dark'] as const)('is readable in %s mode', async (mode) => {
+      host.theme.set(theme);
+      host.mode.set(mode);
+      await settle();
+      // Axe skips text with a drawing behind it, which see-through cards have.
+      root().querySelector<SVGElement>('.connectors')!.style.display = 'none';
+      const { violations, passes } = await axe.run(root().querySelector('ngx-org-chart')!);
+      expect(violations.map(({ id }) => id)).toEqual([]);
+      expect(passes.map(({ id }) => id)).toContain('color-contrast');
+    });
+  });
+
+  it('gives cards different pieces of a texture, and lets a plain background win', async () => {
+    const styles = () => cards().map((element) => getComputedStyle(element));
+    host.theme.set('wood');
+    await settle();
+    expect(styles().every(({ backgroundImage }) => backgroundImage.includes('feTurbulence'))).toBe(
+      true,
+    );
+    expect(new Set(styles().map((style) => style.backgroundPosition)).size).toBe(4);
+    const position = getComputedStyle(card('x')).backgroundPosition;
+    toggle('a').click();
+    await settle();
+    expect(getComputedStyle(card('x')).backgroundPosition).toBe(position);
+    root().style.setProperty('--ngx-org-card-background', 'rgb(1, 2, 3)');
+    expect(styles().map((style) => style.backgroundImage)).toEqual(['none', 'none', 'none']);
+  });
+
+  describe.each(['light', 'dark'] as const)('accessibility in %s mode', (mode) => {
     it.each(['vertical', 'horizontal'] as const)(
       'has no axe violations (%s)',
       async (direction) => {
-        host.theme.set(theme);
+        host.mode.set(mode);
         host.direction.set(direction);
         host.selectedIds.set(['b']);
         host.chart().collapsedIds.set(['d']);

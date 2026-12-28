@@ -53,35 +53,36 @@
 
 .connector {
   fill: none;
-  stroke: var(--ngx-org-connector-color, light-dark(#8b93a5, #747e95));
+  stroke: var(--ngx-org-connector-color, var(--_ngx-org-connector-color));
   stroke-width: var(--ngx-org-connector-width, 1.5px);
   stroke-dasharray: var(--ngx-org-connector-dash, none);
 }
 
 .marker {
-  fill: var(--ngx-org-connector-color, light-dark(#8b93a5, #747e95));
+  fill: var(--ngx-org-connector-color, var(--_ngx-org-connector-color));
 }
 
 .node {
   box-sizing: border-box;
   position: absolute;
   width: max-content;
-  border: 1px solid var(--ngx-org-card-border-color, light-dark(#d3d8e2, #3c4353));
-  border-radius: var(--ngx-org-card-radius, 0.625rem);
-  background: var(--ngx-org-card-background, light-dark(#ffffff, #1f242e));
-  color: var(--ngx-org-card-color, light-dark(#1b2130, #eceff6));
-  box-shadow: var(--ngx-org-card-shadow, 0 1px 2px rgb(15 23 42 / 0.08));
+  border: 1px solid var(--ngx-org-card-border-color, var(--_ngx-org-card-border-color));
+  border-radius: var(--ngx-org-card-radius, var(--_ngx-org-card-radius));
+  background: var(--ngx-org-card-background, var(--_ngx-org-card-background));
+  backdrop-filter: var(--_ngx-org-card-backdrop);
+  color: var(--ngx-org-card-color, var(--_ngx-org-card-color));
+  box-shadow: var(--ngx-org-card-shadow, var(--_ngx-org-card-shadow));
   cursor: pointer;
   scroll-margin: 1.5rem;
 }
 
 .node.selected {
-  border-color: var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
-  box-shadow: 0 0 0 1px var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  border-color: var(--ngx-org-accent-color, var(--_ngx-org-accent-color));
+  box-shadow: 0 0 0 1px var(--ngx-org-accent-color, var(--_ngx-org-accent-color));
 }
 
 .node:focus-visible {
-  outline: 2px solid var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  outline: 2px solid var(--ngx-org-accent-color, var(--_ngx-org-accent-color));
   outline-offset: 3px;
 }
 
@@ -97,9 +98,9 @@
   height: 1.5rem;
   padding: 0 0.375rem;
   transform: translate(calc(-50% * var(--_flip)), -50%);
-  border: 1px solid var(--ngx-org-connector-color, light-dark(#8b93a5, #747e95));
+  border: 1px solid var(--ngx-org-connector-color, var(--_ngx-org-connector-color));
   border-radius: 0.75rem;
-  background: var(--ngx-org-card-background, light-dark(#ffffff, #1f242e));
+  background: var(--ngx-org-card-background, var(--_ngx-org-control-background));
   color: inherit;
   font: inherit;
   font-size: 0.75rem;
@@ -119,7 +120,7 @@
 }
 
 .toggle:hover {
-  border-color: var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  border-color: var(--ngx-org-accent-color, var(--_ngx-org-accent-color));
 }
 
 .toggle.loading::before {
@@ -149,7 +150,7 @@
 }
 
 .node.drop-inside {
-  outline: 3px solid var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  outline: 3px solid var(--ngx-org-accent-color, var(--_ngx-org-accent-color));
   outline-offset: 2px;
 }
 
@@ -157,7 +158,7 @@
   position: absolute;
   z-index: 1;
   border-radius: 2px;
-  background: var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  background: var(--ngx-org-accent-color, var(--_ngx-org-accent-color));
   pointer-events: none;
 }
 
@@ -200,10 +201,10 @@
   max-width: calc(100% - 1.5rem);
   margin: 0.75rem auto;
   padding: 0.5rem 0.5rem 0.5rem 0.875rem;
-  border: 1px solid var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  border: 1px solid var(--ngx-org-accent-color, var(--_ngx-org-accent-color));
   border-radius: 0.5rem;
-  background: var(--ngx-org-card-background, light-dark(#ffffff, #1f242e));
-  color: var(--ngx-org-card-color, light-dark(#1b2130, #eceff6));
+  background: var(--ngx-org-card-background, var(--_ngx-org-control-background));
+  color: var(--ngx-org-card-color, var(--_ngx-org-card-color));
   font-size: 0.875rem;
 }
 
@@ -226,10 +227,10 @@
   inset-inline-end: 1rem;
   display: flex;
   overflow: hidden;
-  border: 1px solid var(--ngx-org-card-border-color, light-dark(#d3d8e2, #3c4353));
+  border: 1px solid var(--ngx-org-card-border-color, var(--_ngx-org-card-border-color));
   border-radius: 0.5rem;
-  background: var(--ngx-org-card-background, light-dark(#ffffff, #1f242e));
-  color: var(--ngx-org-card-color, light-dark(#1b2130, #eceff6));
+  background: var(--ngx-org-card-background, var(--_ngx-org-control-background));
+  color: var(--ngx-org-card-color, var(--_ngx-org-card-color));
 }
 
 .zoom-controls button {
@@ -249,7 +250,7 @@
 }
 
 .zoom-controls button:focus-visible {
-  outline: 2px solid var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  outline: 2px solid var(--ngx-org-accent-color, var(--_ngx-org-accent-color));
   outline-offset: -3px;
   border-radius: 0.5rem;
 }
@@ -276,6 +277,10 @@
 }
 
 @media (forced-colors: active) {
+  .node {
+    background-image: none;
+  }
+
   .drop-line {
     background: Highlight;
   }

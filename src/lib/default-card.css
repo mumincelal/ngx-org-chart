@@ -16,8 +16,8 @@
   height: var(--ngx-org-avatar-size, 2.5rem);
   overflow: hidden;
   border-radius: 50%;
-  background: var(--ngx-org-avatar-background, light-dark(#e3e8f4, #38415a));
-  color: var(--ngx-org-avatar-color, light-dark(#2b3a63, #dbe3fa));
+  background: var(--ngx-org-avatar-background, var(--_ngx-org-avatar-background));
+  color: var(--ngx-org-avatar-color, var(--_ngx-org-avatar-color));
   font-size: calc(var(--ngx-org-avatar-size, 2.5rem) * 0.36);
   font-weight: 600;
   line-height: 1;
@@ -51,6 +51,6 @@ img {
 }
 
 .title {
-  color: var(--ngx-org-card-muted-color, light-dark(#565d6d, #a9b1c2));
+  color: var(--ngx-org-card-muted-color, var(--_ngx-org-card-muted-color));
   font-size: 0.875em;
 }

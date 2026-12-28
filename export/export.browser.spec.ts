@@ -1,6 +1,12 @@
 import { Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NgxOrgChart, NgxOrgChartCard, OrgChartNode, toOrgChartNodes } from 'ngx-org-chart';
+import {
+  NgxOrgChart,
+  NgxOrgChartCard,
+  OrgChartNode,
+  toOrgChartNodes,
+  OrgChartTheme,
+} from 'ngx-org-chart';
 import { server } from 'vitest/browser';
 
 import { downloadOrgChart, exportOrgChart } from './export';
@@ -10,6 +16,18 @@ function redImage(): Promise<Blob> {
   context.fillStyle = 'red';
   context.fillRect(0, 0, 40, 40);
   return context.canvas.convertToBlob();
+}
+
+function contrastOf(a: number[], b: number[]): number {
+  const [dark, light] = [a, b]
+    .map((color) => {
+      const [red, green, blue] = color.map((value) =>
+        value / 255 <= 0.04045 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4,
+      );
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    })
+    .sort((x, y) => x - y);
+  return (light + 0.05) / (dark + 0.05);
 }
 
 const NODES: OrgChartNode[] = [
@@ -32,7 +50,8 @@ const NODES: OrgChartNode[] = [
       [(zoom)]="zoom"
       [(collapsedIds)]="collapsedIds"
       [dir]="dir()"
-      [style.color-scheme]="theme()"
+      [style.color-scheme]="mode()"
+      [theme]="theme()"
     >
       @if (custom()) {
         <ng-template ngxOrgChartCard let-node>
@@ -80,7 +99,8 @@ class Host {
   readonly zoom = signal(1);
   readonly collapsedIds = signal<readonly string[]>([]);
   readonly dir = signal<'ltr' | 'rtl'>('ltr');
-  readonly theme = signal<'light' | 'dark'>('light');
+  readonly mode = signal<'light' | 'dark'>('light');
+  readonly theme = signal<OrgChartTheme>('default');
   readonly custom = signal(false);
   readonly chart = viewChild.required(NgxOrgChart);
 }
@@ -182,11 +202,42 @@ describe(`Export in ${server.browser}`, () => {
     expect(await corner()).toEqual([255, 255, 255, 255]);
     expect(await corner('rgb(1, 2, 3)')).toEqual([1, 2, 3, 255]);
     expect((await corner('transparent'))[3]).toBe(0);
-    host.theme.set('dark');
+    host.mode.set('dark');
     await settle();
     expect((await corner())[0]).toBeLessThan(60);
     fixture.nativeElement.style.background = 'rgb(9, 8, 7)';
     expect(await corner()).toEqual([9, 8, 7, 255]);
+  });
+
+  describe.each(['wood', 'marble', 'metal', 'leather'] as const)('the %s theme', (theme) => {
+    it.each(['light', 'dark'] as const)('has a texture to read on in %s mode', async (mode) => {
+      host.theme.set(theme);
+      host.mode.set(mode);
+      await settle();
+      const colorAt = await colorsOf(await exportOrgChart(host.chart(), 'png'), 2);
+      const textColors = ['.name', '.title'].map((selector) => {
+        const text = host.chart().element.querySelector(selector)!;
+        return getComputedStyle(text)
+          .color.match(/[\d.]+/g)!
+          .map(Number);
+      });
+
+      const colors = new Set<string>();
+      let contrast = Infinity;
+      for (const id of ['b', 'c', 'b1']) {
+        const { x, y, width, height } = host.chart().layout().rects.get(id)!;
+        // The part next to the short names, without the edges.
+        for (let dx = 180; dx < width - 12; dx++) {
+          for (let dy = 8; dy < height - 8; dy++) {
+            const color = colorAt(x + dx, y + dy);
+            colors.add(color.join());
+            contrast = Math.min(contrast, ...textColors.map((text) => contrastOf(text, color)));
+          }
+        }
+      }
+      expect(colors.size).toBeGreaterThan(20);
+      expect(contrast).toBeGreaterThan(4.5);
+    });
   });
 
   it('has images in it, and initials for those it cannot read', async () => {

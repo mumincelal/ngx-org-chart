@@ -57,6 +57,6 @@ describe('NgxOrgChart on the server', () => {
     expect(html).toContain('scale(0.5)');
     // The minimap has the same three cards, and nothing that depends on a screen.
     expect(html).toContain('M62 0h100v40h-100zM0 96h100v40h-100zM124 96h100v40h-100z');
-    expect(html).not.toContain('<rect');
+    expect(html).not.toMatch(/<rect[^>]*class="view"/);
   });
 });

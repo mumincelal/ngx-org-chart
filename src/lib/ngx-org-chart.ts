@@ -55,6 +55,7 @@ import {
   OrgChartRect,
   OrgChartSelectionMode,
   OrgChartSize,
+  OrgChartTheme,
 } from './model';
 import { stepForKey, takeStep } from './navigation';
 import { NgxOrgChartCard, OrgChartCardContext } from './ngx-org-chart-card';
@@ -74,6 +75,7 @@ interface ChartItem<T> {
   entry: HierarchyEntry<T>;
   context: OrgChartCardContext<T>;
   isExpandable: boolean;
+  grain: number;
   loading: LoadingState | undefined;
   toggleLabel: string;
   toggleSymbol: string;
@@ -99,12 +101,17 @@ let nextUid = 0;
   imports: [DefaultCard, NgTemplateOutlet, NodeHost],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ngx-org-chart.html',
-  styleUrl: './ngx-org-chart.css',
+  styleUrls: ['./themes.css', './textures.css', './ngx-org-chart.css'],
+  // Not data-theme, which CSS frameworks style for the whole page.
+  host: { '[attr.data-ngx-org-theme]': 'theme()' },
 })
 export class NgxOrgChart<T = OrgChartCardData> implements OnInit {
   /** The roots of the chart, each with its nested children. */
   readonly nodes = input<readonly OrgChartNode<T>[]>([]);
   readonly direction = input<OrgChartDirection>('vertical');
+
+  /** The look of the chart. Any `--ngx-org-*` property you set wins over it. */
+  readonly theme = input<OrgChartTheme>('default');
 
   /** Whether readers can collapse and expand nodes. */
   readonly collapsible = input(true, { transform: booleanAttribute });
@@ -223,6 +230,7 @@ export class NgxOrgChart<T = OrgChartCardData> implements OnInit {
       return {
         entry,
         isExpandable: this.isExpandable(entry),
+        grain: grainOf(id),
         loading,
         toggleLabel:
           loading === 'loading'
@@ -1070,4 +1078,9 @@ function isLetterM({ key, code }: KeyboardEvent): boolean {
   // Keyboards without Latin letters report another key, so use the position on those.
   const isLatin = /^[\x20-\x7e]$/.test(key);
   return isLatin ? key.toLowerCase() === 'm' : code === 'KeyM' && key.length === 1;
+}
+
+/** Picks one of four pieces of a texture. It depends on the id only, so that cards keep theirs. */
+function grainOf(id: string): number {
+  return Array.from(id).reduce((sum, character) => sum + character.codePointAt(0)!, 0) % 4;
 }

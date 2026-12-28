@@ -46,6 +46,22 @@ export type OrgChartConnectorShape = 'elbow' | 'curve' | 'straight';
 /** What is drawn where a connector meets the child. */
 export type OrgChartConnectorMarker = 'none' | 'arrow' | 'dot';
 
+/** The built-in looks. Each has colors for light and dark mode. */
+export type OrgChartTheme =
+  | 'default'
+  | 'ocean'
+  | 'forest'
+  | 'sunset'
+  | 'mono'
+  | 'corporate'
+  | 'executive'
+  | 'paper'
+  | 'glass'
+  | 'wood'
+  | 'marble'
+  | 'metal'
+  | 'leather';
+
 /** Size in pixels. */
 export interface OrgChartSize {
   width: number;

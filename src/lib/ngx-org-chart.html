@@ -1,6 +1,7 @@
 @if (items().length > 0) {
   <div class="view">
-    <div #scroller class="scroller">
+    <!-- Firefox puts everything that scrolls into the tab order, unless told not to. -->
+    <div #scroller class="scroller" tabindex="-1">
       <div class="canvas">
         <div
           class="sizer"
@@ -75,6 +76,7 @@
                 [style.inset-inline-start.px]="rect.x"
                 [style.top.px]="rect.y"
                 [attr.data-node-id]="entry.id"
+                [attr.data-ngx-org-grain]="item.grain"
                 [attr.tabindex]="entry.id === tabStop() ? 0 : -1"
                 [attr.aria-labelledby]="uid + '-' + entry.order"
                 [attr.aria-level]="entry.level + 1"

@@ -17,7 +17,7 @@ import type { NgxOrgChart, OrgChartRect } from 'ngx-org-chart';
 @Component({
   selector: 'ngx-org-chart-minimap',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { 'aria-hidden': 'true' },
+  host: { 'aria-hidden': 'true', '[attr.data-ngx-org-theme]': 'chart().theme()' },
   template: `
     <svg
       #svg
@@ -39,7 +39,7 @@ import type { NgxOrgChart, OrgChartRect } from 'ngx-org-chart';
       }
     </svg>
   `,
-  styleUrl: './minimap.css',
+  styleUrls: ['../src/lib/themes.css', './minimap.css'],
 })
 export class NgxOrgChartMinimap<T> {
   readonly chart = input.required<NgxOrgChart<T>>();

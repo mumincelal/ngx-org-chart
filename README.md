@@ -58,7 +58,7 @@ ngx-org-chart draws people, teams, departments or any other hierarchy. Give it y
 **Ship it**
 
 - Full keyboard and screen reader support, and right-to-left layouts
-- Light and dark themes, customizable with CSS custom properties
+- Thirteen built-in themes, some with real textures, each for light and dark mode, customizable with CSS custom properties
 - Server-side rendering and hydration
 - Signals, `OnPush` and zoneless ready, with nothing to install besides Angular
 
@@ -181,7 +181,7 @@ Duplicate ids and cycles throw an error that names the id. A row whose parent is
 />
 ```
 
-![A horizontal chart in the dark theme, with curved connectors that end in dots](https://raw.githubusercontent.com/mumincelal/ngx-org-chart/main/images/horizontal-dark.png)
+![A horizontal chart in dark mode, with curved connectors that end in dots](https://raw.githubusercontent.com/mumincelal/ngx-org-chart/main/images/horizontal-dark.png)
 
 `siblingGap` and `levelGap` set the space between cards.
 
@@ -435,7 +435,41 @@ It is called when the node is first expanded. If it fails, the reader can try ag
 
 ### Theming
 
-The chart uses the font of your page and follows its [`color-scheme`](https://developer.mozilla.org/docs/Web/CSS/color-scheme). This turns on both themes for the whole page:
+Pick one of the built-in themes with `theme`. A [minimap](#minimap) takes over the theme of its chart.
+
+```html
+<ngx-org-chart [nodes]="nodes" theme="corporate" />
+```
+
+| Theme                                | Look                                                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `default`                            | Neutral cards with blue highlights                                                                           |
+| `ocean`, `forest`, `sunset`, `mono`  | Tinted cards in teal, green or orange, or plain black and white                                              |
+| `corporate`                          | Solid navy cards with white text                                                                             |
+| `executive`                          | Charcoal cards with gold details                                                                             |
+| `paper`                              | Cream sheets that lift off the page                                                                          |
+| `glass`                              | Frosted, see-through cards. Made for pages with a picture or a gradient                                      |
+| `wood`, `marble`, `metal`, `leather` | Cards with a texture. Oak, white marble and steel turn into walnut, black marble and dark steel in dark mode |
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mumincelal/ngx-org-chart/main/images/themes-dark.png">
+    <img src="https://raw.githubusercontent.com/mumincelal/ngx-org-chart/main/images/themes-light.png" alt="The same chart in the themes ocean, forest, sunset, mono, corporate, executive, paper and glass">
+  </picture>
+</p>
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mumincelal/ngx-org-chart/main/images/textures-dark.png">
+    <img src="https://raw.githubusercontent.com/mumincelal/ngx-org-chart/main/images/textures-light.png" alt="The same chart in the themes wood, marble, metal and leather, with textured cards">
+  </picture>
+</p>
+
+Textures are drawn by the browser, so there are no files to serve. A content security policy has to allow `data:` in `img-src`. Without that, cards show a plain color.
+
+The cards of `corporate`, `executive` and `leather` are dark in light mode too. [Custom cards](#custom-cards) inherit a text color that fits, so avoid fixed colors in them.
+
+Every theme uses the font of your page and has colors for light and dark mode. Which ones you see depends on the [`color-scheme`](https://developer.mozilla.org/docs/Web/CSS/color-scheme) of your page. This follows the reader's system setting:
 
 ```css
 :root {
@@ -443,7 +477,7 @@ The chart uses the font of your page and follows its [`color-scheme`](https://de
 }
 ```
 
-Set custom properties on the chart, or on anything around it, to match your design:
+To match your own design, set custom properties on the chart or on anything around it. They win over every theme:
 
 ```css
 ngx-org-chart {
@@ -510,6 +544,7 @@ The server renders the chart with all its cards and connectors. It cannot measur
 | `direction`          | `'vertical' \| 'horizontal'`         | `'vertical'`   | The way the chart grows from root to children                           |
 | `connectorShape`     | `'elbow' \| 'curve' \| 'straight'`   | `'elbow'`      | Shape of the lines between nodes                                        |
 | `connectorMarker`    | `'none' \| 'arrow' \| 'dot'`         | `'none'`       | What is drawn where a line meets the child                              |
+| `theme`              | `OrgChartTheme`                      | `'default'`    | The look of the chart, see [theming](#theming)                          |
 | `siblingGap`         | `number`                             | `24`           | Pixels between neighbouring cards                                       |
 | `levelGap`           | `number`                             | `56`           | Pixels between one level and the next                                   |
 | `collapsible`        | `boolean`                            | `true`         | Whether readers can collapse and expand nodes                           |

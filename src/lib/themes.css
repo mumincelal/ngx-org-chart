@@ -1,0 +1,186 @@
+/*
+ * Defaults behind the public --ngx-org-* properties, which win over every theme.
+ * Themes never change the size of a card, because the server assumes the default one.
+ */
+
+:host {
+  --_ngx-org-accent-color: light-dark(#2f5bd7, #8fb0ff);
+  --_ngx-org-card-background: light-dark(#ffffff, #1f242e);
+  /* For buttons and panels, which lie on top of other things and must hide them. */
+  --_ngx-org-control-background: var(--_ngx-org-card-background);
+  --_ngx-org-card-backdrop: none;
+  --_ngx-org-card-color: light-dark(#1b2130, #eceff6);
+  --_ngx-org-card-muted-color: light-dark(#565d6d, #a9b1c2);
+  --_ngx-org-card-border-color: light-dark(#d3d8e2, #3c4353);
+  --_ngx-org-connector-color: light-dark(#8b93a5, #747e95);
+  --_ngx-org-avatar-background: light-dark(#e3e8f4, #38415a);
+  --_ngx-org-avatar-color: light-dark(#2b3a63, #dbe3fa);
+  --_ngx-org-card-radius: 0.625rem;
+  --_ngx-org-card-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
+}
+
+:host([data-ngx-org-theme='ocean']) {
+  --_ngx-org-accent-color: light-dark(#0b7285, #5cc8dc);
+  --_ngx-org-card-background: light-dark(#f3fafb, #132a33);
+  --_ngx-org-card-color: light-dark(#0f2b33, #e3f3f6);
+  --_ngx-org-card-muted-color: light-dark(#48656d, #9dbac2);
+  --_ngx-org-card-border-color: light-dark(#bcdde3, #2b4c58);
+  --_ngx-org-connector-color: light-dark(#5e929c, #5a8b98);
+  --_ngx-org-avatar-background: light-dark(#cdebf0, #1f4c5a);
+  --_ngx-org-avatar-color: light-dark(#0b4a58, #c9eef5);
+  --_ngx-org-card-radius: 1rem;
+}
+
+:host([data-ngx-org-theme='forest']) {
+  --_ngx-org-accent-color: light-dark(#2f7a3d, #8bcf8f);
+  --_ngx-org-card-background: light-dark(#f6faf3, #1c2a1f);
+  --_ngx-org-card-color: light-dark(#1c2b1e, #e8f2e6);
+  --_ngx-org-card-muted-color: light-dark(#50634f, #a7bba5);
+  --_ngx-org-card-border-color: light-dark(#cbdcc4, #3a4f3c);
+  --_ngx-org-connector-color: light-dark(#73906f, #6d8a6c);
+  --_ngx-org-avatar-background: light-dark(#dcebd3, #35513a);
+  --_ngx-org-avatar-color: light-dark(#24492a, #d9efd6);
+  --_ngx-org-card-radius: 0.375rem;
+}
+
+:host([data-ngx-org-theme='sunset']) {
+  --_ngx-org-accent-color: light-dark(#c2410c, #ffa573);
+  --_ngx-org-card-background: light-dark(#fff9f4, #30211f);
+  --_ngx-org-card-color: light-dark(#3a1f17, #fbece4);
+  --_ngx-org-card-muted-color: light-dark(#75574b, #cfaea1);
+  --_ngx-org-card-border-color: light-dark(#f0d3c2, #573c36);
+  --_ngx-org-connector-color: light-dark(#b5836c, #a07565);
+  --_ngx-org-avatar-background: light-dark(#ffe0cc, #61382c);
+  --_ngx-org-avatar-color: light-dark(#7a2e0e, #ffe0d0);
+  --_ngx-org-card-radius: 0.875rem;
+}
+
+:host([data-ngx-org-theme='mono']) {
+  --_ngx-org-accent-color: light-dark(#111111, #ffffff);
+  --_ngx-org-card-background: light-dark(#ffffff, #161616);
+  --_ngx-org-card-color: light-dark(#111111, #f5f5f5);
+  --_ngx-org-card-muted-color: light-dark(#555555, #b0b0b0);
+  --_ngx-org-card-border-color: light-dark(#a3a3a3, #5c5c5c);
+  --_ngx-org-connector-color: light-dark(#6b6b6b, #8c8c8c);
+  --_ngx-org-avatar-background: light-dark(#111111, #f5f5f5);
+  --_ngx-org-avatar-color: light-dark(#ffffff, #111111);
+  --_ngx-org-card-radius: 0;
+  --_ngx-org-card-shadow: none;
+}
+
+:host([data-ngx-org-theme='corporate']) {
+  --_ngx-org-accent-color: light-dark(#cd7612, #ffb454);
+  --_ngx-org-card-background: light-dark(#1f3d68, #274b7a);
+  --_ngx-org-card-color: #ffffff;
+  --_ngx-org-card-muted-color: light-dark(#c9d6e8, #c8d7ea);
+  --_ngx-org-card-border-color: light-dark(#16305a, #3d659a);
+  --_ngx-org-connector-color: light-dark(#7488a3, #8ba0bd);
+  --_ngx-org-avatar-background: #dce7f5;
+  --_ngx-org-avatar-color: #1b365d;
+  --_ngx-org-card-radius: 0.25rem;
+  --_ngx-org-card-shadow: 0 2px 4px rgb(15 23 42 / 0.25);
+}
+
+:host([data-ngx-org-theme='executive']) {
+  --_ngx-org-accent-color: light-dark(#b07d12, #e6bd5e);
+  --_ngx-org-card-background: light-dark(#25282f, #1d1f24);
+  --_ngx-org-card-color: #f7f2e6;
+  --_ngx-org-card-muted-color: light-dark(#c9c1ae, #c2baa7);
+  --_ngx-org-card-border-color: light-dark(#6b5a32, #5c4e2d);
+  --_ngx-org-connector-color: light-dark(#9a8450, #8f7b4c);
+  --_ngx-org-avatar-background: #d3b061;
+  --_ngx-org-avatar-color: #1f1a0e;
+  --_ngx-org-card-radius: 0.5rem;
+  --_ngx-org-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 6px 14px -4px rgb(0 0 0 / 0.45);
+}
+
+:host([data-ngx-org-theme='paper']) {
+  --_ngx-org-accent-color: light-dark(#b3372b, #f0958a);
+  --_ngx-org-card-background: light-dark(#fffdf5, #3a352c);
+  --_ngx-org-card-color: light-dark(#2e2a22, #f4ecdb);
+  --_ngx-org-card-muted-color: light-dark(#655d4e, #cbc0aa);
+  --_ngx-org-card-border-color: light-dark(#ddd3bd, #5a5243);
+  --_ngx-org-connector-color: light-dark(#8c826e, #8f8571);
+  --_ngx-org-avatar-background: light-dark(#ece3cd, #554c3c);
+  --_ngx-org-avatar-color: light-dark(#4a4130, #f4ead3);
+  --_ngx-org-card-radius: 0.125rem;
+  --_ngx-org-card-shadow: 0 1px 2px rgb(60 42 15 / 0.2), 0 10px 14px -8px rgb(60 42 15 / 0.45);
+}
+
+/* The textures of these are in textures.css, since only cards have them. */
+:host([data-ngx-org-theme='wood']) {
+  --_ngx-org-accent-color: light-dark(#b02a0e, #ffc072);
+  --_ngx-org-card-background: light-dark(#efd3a6, #6b4226);
+  --_ngx-org-card-color: light-dark(#261304, #fbeedd);
+  --_ngx-org-card-muted-color: light-dark(#2f1907, #f0dcc4);
+  --_ngx-org-card-border-color: light-dark(#c9a56f, #4a2b16);
+  --_ngx-org-connector-color: light-dark(#8f6d45, #bb9a72);
+  --_ngx-org-avatar-background: light-dark(#5c3717, #e6c594);
+  --_ngx-org-avatar-color: light-dark(#fff1dd, #3a2110);
+  --_ngx-org-card-radius: 0.375rem;
+  --_ngx-org-card-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25), 0 5px 10px -5px rgb(40 20 5 / 0.55);
+}
+
+:host([data-ngx-org-theme='marble']) {
+  --_ngx-org-accent-color: light-dark(#8a6a1f, #d9b968);
+  --_ngx-org-card-background: light-dark(#f8f7f4, #25272c);
+  --_ngx-org-card-color: light-dark(#1d1f24, #f6f5f2);
+  --_ngx-org-card-muted-color: light-dark(#3a3e46, #d0d2d6);
+  --_ngx-org-card-border-color: light-dark(#d3d2cd, #474a52);
+  --_ngx-org-connector-color: light-dark(#80858e, #7f858f);
+  --_ngx-org-avatar-background: light-dark(#2b2e35, #e6e6e3);
+  --_ngx-org-avatar-color: light-dark(#f6f5f2, #25272c);
+  --_ngx-org-card-radius: 0.25rem;
+  --_ngx-org-card-shadow: 0 1px 2px rgb(15 23 42 / 0.2), 0 6px 12px -6px rgb(15 23 42 / 0.4);
+}
+
+:host([data-ngx-org-theme='metal']) {
+  --_ngx-org-accent-color: light-dark(#1f5fbf, #8cc0ff);
+  --_ngx-org-card-background: light-dark(#d9dce0, #43484f);
+  --_ngx-org-card-color: light-dark(#16191d, #f7f8f9);
+  --_ngx-org-card-muted-color: light-dark(#2b3037, #dfe2e6);
+  --_ngx-org-card-border-color: light-dark(#a9b0b8, #636b75);
+  --_ngx-org-connector-color: light-dark(#6c747e, #9aa3ae);
+  --_ngx-org-avatar-background: light-dark(#4a525c, #d9dce0);
+  --_ngx-org-avatar-color: light-dark(#f4f6f8, #23272c);
+  --_ngx-org-card-radius: 0.375rem;
+  --_ngx-org-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 4px 8px -4px rgb(15 23 42 / 0.5);
+}
+
+:host([data-ngx-org-theme='leather']) {
+  --_ngx-org-accent-color: light-dark(#c97d1c, #f2b45c);
+  --_ngx-org-card-background: light-dark(#5c351e, #45281a);
+  --_ngx-org-card-color: #fff3e4;
+  --_ngx-org-card-muted-color: light-dark(#f0d9c0, #e2c6a8);
+  --_ngx-org-card-border-color: light-dark(#452512, #2c180d);
+  --_ngx-org-connector-color: #a8825f;
+  --_ngx-org-avatar-background: light-dark(#f0d9c0, #e2c6a8);
+  --_ngx-org-avatar-color: light-dark(#4a2815, #3a2013);
+  --_ngx-org-card-radius: 0.75rem;
+  --_ngx-org-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15), 0 5px 10px -5px rgb(30 15 5 / 0.6);
+}
+
+/* Clear enough to see the page through it, and solid enough to read on any page. */
+:host([data-ngx-org-theme='glass']) {
+  --_ngx-org-accent-color: light-dark(#4338ca, #b4bcff);
+  --_ngx-org-card-background: light-dark(rgb(255 255 255 / 0.72), rgb(20 26 43 / 0.72));
+  --_ngx-org-control-background: light-dark(#ffffff, #141a2b);
+  --_ngx-org-card-backdrop: blur(12px) saturate(1.5);
+  --_ngx-org-card-color: light-dark(#0f172a, #f8fafc);
+  --_ngx-org-card-muted-color: light-dark(#2f3b4d, #d5dce6);
+  --_ngx-org-card-border-color: light-dark(rgb(15 23 42 / 0.16), rgb(255 255 255 / 0.24));
+  --_ngx-org-connector-color: light-dark(#64748b, #94a3b8);
+  --_ngx-org-avatar-background: light-dark(rgb(67 56 202 / 0.16), rgb(180 188 255 / 0.14));
+  --_ngx-org-avatar-color: light-dark(#2e2780, #eef0ff);
+  --_ngx-org-card-radius: 1rem;
+  --_ngx-org-card-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35), 0 8px 20px -8px rgb(15 23 42 / 0.4);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :host([data-ngx-org-theme='glass']) {
+    --_ngx-org-card-background: var(--_ngx-org-control-background);
+    --_ngx-org-card-backdrop: none;
+  }
+}
