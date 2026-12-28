@@ -214,20 +214,22 @@ describe(`Export in ${server.browser}`, () => {
       host.theme.set(theme);
       host.mode.set(mode);
       await settle();
-      const colorAt = await colorsOf(await exportOrgChart(host.chart(), 'png'), 2);
-      const textColors = ['.name', '.title'].map((selector) => {
-        const text = host.chart().element.querySelector(selector)!;
-        return getComputedStyle(text)
+      const { element } = host.chart();
+      const textColors = ['.name', '.title'].map((selector) =>
+        getComputedStyle(element.querySelector(selector)!)
           .color.match(/[\d.]+/g)!
-          .map(Number);
-      });
+          .map(Number),
+      );
+      // Leaves only the texture, however wide the text is in the fonts of this computer.
+      element
+        .querySelectorAll<HTMLElement>('ngx-org-default-card')
+        .forEach((card) => (card.style.visibility = 'hidden'));
+      const colorAt = await colorsOf(await exportOrgChart(host.chart(), 'png'));
 
       const colors = new Set<string>();
       let contrast = Infinity;
-      for (const id of ['b', 'c', 'b1']) {
-        const { x, y, width, height } = host.chart().layout().rects.get(id)!;
-        // The part next to the short names, without the edges.
-        for (let dx = 180; dx < width - 12; dx++) {
+      for (const { x, y, width, height } of host.chart().layout().rects.values()) {
+        for (let dx = 12; dx < width - 12; dx++) {
           for (let dy = 8; dy < height - 8; dy++) {
             const color = colorAt(x + dx, y + dy);
             colors.add(color.join());
