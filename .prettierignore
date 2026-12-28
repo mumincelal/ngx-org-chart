@@ -1,0 +1,6 @@
+dist
+.angular
+pnpm-lock.yaml
+test-results
+playwright-report
+.github/FUNDING.yml

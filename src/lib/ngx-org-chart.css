@@ -1,0 +1,298 @@
+:host {
+  --_flip: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+:host(:dir(rtl)) {
+  --_flip: -1;
+}
+
+.view {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  /* Two fingers zoom the chart, not the page. One finger scrolls as usual. */
+  touch-action: pan-x pan-y;
+}
+
+.scroller.panning {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.canvas {
+  box-sizing: border-box;
+  width: max-content;
+  margin-inline: auto;
+  padding: 1.5rem;
+}
+
+.surface {
+  position: relative;
+  transform-origin: calc(50% - 50% * var(--_flip)) 0;
+}
+
+.connectors {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  /* Cards follow the text direction by themselves. Drawings have to be mirrored. */
+  transform: scaleX(var(--_flip));
+}
+
+.connector {
+  fill: none;
+  stroke: var(--ngx-org-connector-color, light-dark(#8b93a5, #747e95));
+  stroke-width: var(--ngx-org-connector-width, 1.5px);
+  stroke-dasharray: var(--ngx-org-connector-dash, none);
+}
+
+.marker {
+  fill: var(--ngx-org-connector-color, light-dark(#8b93a5, #747e95));
+}
+
+.node {
+  box-sizing: border-box;
+  position: absolute;
+  width: max-content;
+  border: 1px solid var(--ngx-org-card-border-color, light-dark(#d3d8e2, #3c4353));
+  border-radius: var(--ngx-org-card-radius, 0.625rem);
+  background: var(--ngx-org-card-background, light-dark(#ffffff, #1f242e));
+  color: var(--ngx-org-card-color, light-dark(#1b2130, #eceff6));
+  box-shadow: var(--ngx-org-card-shadow, 0 1px 2px rgb(15 23 42 / 0.08));
+  cursor: pointer;
+  scroll-margin: 1.5rem;
+}
+
+.node.selected {
+  border-color: var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  box-shadow: 0 0 0 1px var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+}
+
+.node:focus-visible {
+  outline: 2px solid var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  outline-offset: 3px;
+}
+
+.toggle {
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  inset-inline-start: 50%;
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.375rem;
+  transform: translate(calc(-50% * var(--_flip)), -50%);
+  border: 1px solid var(--ngx-org-connector-color, light-dark(#8b93a5, #747e95));
+  border-radius: 0.75rem;
+  background: var(--ngx-org-card-background, light-dark(#ffffff, #1f242e));
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Drawn here because it is a symbol, not text that should be read out or spoken. */
+.toggle::before {
+  content: attr(data-symbol);
+}
+
+.toggle.horizontal {
+  top: 50%;
+  inset-inline-start: 100%;
+}
+
+.toggle:hover {
+  border-color: var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+}
+
+.toggle.loading::before {
+  content: '';
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: ngx-org-spin 0.8s linear infinite;
+}
+
+@keyframes ngx-org-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.node.movable {
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.node.moving {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.node.drop-inside {
+  outline: 3px solid var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  outline-offset: 2px;
+}
+
+.drop-line {
+  position: absolute;
+  z-index: 1;
+  border-radius: 2px;
+  background: var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  pointer-events: none;
+}
+
+.drag-layer {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ghost {
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.25);
+  opacity: 0.9;
+}
+
+.status:not(.banner) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.status.banner {
+  /* Below the chart, where it covers no card. It stays in sight while the page scrolls. */
+  position: sticky;
+  z-index: 4;
+  inset-block-end: 0.75rem;
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  width: fit-content;
+  max-width: calc(100% - 1.5rem);
+  margin: 0.75rem auto;
+  padding: 0.5rem 0.5rem 0.5rem 0.875rem;
+  border: 1px solid var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  border-radius: 0.5rem;
+  background: var(--ngx-org-card-background, light-dark(#ffffff, #1f242e));
+  color: var(--ngx-org-card-color, light-dark(#1b2130, #eceff6));
+  font-size: 0.875rem;
+}
+
+.status button {
+  flex: none;
+  min-height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 1px solid currentColor;
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.zoom-controls {
+  position: absolute;
+  z-index: 2;
+  inset-block-end: 1rem;
+  inset-inline-end: 1rem;
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--ngx-org-card-border-color, light-dark(#d3d8e2, #3c4353));
+  border-radius: 0.5rem;
+  background: var(--ngx-org-card-background, light-dark(#ffffff, #1f242e));
+  color: var(--ngx-org-card-color, light-dark(#1b2130, #eceff6));
+}
+
+.zoom-controls button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.zoom-controls button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.zoom-controls button:focus-visible {
+  outline: 2px solid var(--ngx-org-accent-color, light-dark(#2f5bd7, #8fb0ff));
+  outline-offset: -3px;
+  border-radius: 0.5rem;
+}
+
+.zoom-controls button[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.zoom-controls svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle.loading::before {
+    animation-duration: 4s;
+  }
+}
+
+@media (forced-colors: active) {
+  .drop-line {
+    background: Highlight;
+  }
+
+  .connector {
+    stroke: CanvasText;
+  }
+
+  .marker {
+    fill: CanvasText;
+  }
+
+  .node.selected {
+    outline: 2px solid Highlight;
+  }
+
+  .node.selected:focus-visible {
+    outline-width: 4px;
+  }
+}

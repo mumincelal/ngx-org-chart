@@ -1,0 +1,166 @@
+@if (items().length > 0) {
+  <div class="view">
+    <div #scroller class="scroller">
+      <div class="canvas">
+        <div
+          class="sizer"
+          [style.width.px]="layout().width * appliedZoom()"
+          [style.height.px]="layout().height * appliedZoom()"
+        >
+          <div
+            #surface
+            class="surface"
+            role="tree"
+            [attr.aria-label]="text().chart"
+            [attr.aria-multiselectable]="selectionMode() === 'multiple' ? true : null"
+            [style.width.px]="layout().width"
+            [style.height.px]="layout().height"
+            [style.transform]="appliedZoom() === 1 ? null : 'scale(' + appliedZoom() + ')'"
+            (focusin)="onFocusIn($event)"
+            (focusout)="onFocusOut($event)"
+          >
+            <svg
+              class="connectors"
+              aria-hidden="true"
+              [attr.width]="layout().width"
+              [attr.height]="layout().height"
+            >
+              <defs>
+                <marker
+                  [id]="uid + '-arrow'"
+                  viewBox="0 0 8 8"
+                  refY="4"
+                  markerWidth="8"
+                  markerHeight="8"
+                  markerUnits="userSpaceOnUse"
+                  orient="auto"
+                >
+                  <path class="marker" d="M 0 0 L 8 4 L 0 8 z" />
+                </marker>
+                <marker
+                  [id]="uid + '-dot'"
+                  viewBox="0 0 8 8"
+                  refY="4"
+                  markerWidth="8"
+                  markerHeight="8"
+                  markerUnits="userSpaceOnUse"
+                  orient="auto"
+                >
+                  <circle class="marker" cx="4" cy="4" r="4" />
+                </marker>
+              </defs>
+              @for (connector of connectors(); track connector.id) {
+                <path
+                  class="connector"
+                  [attr.d]="connector.path"
+                  [attr.marker-end]="markerUrl()"
+                  [attr.data-child-id]="connector.id"
+                />
+              }
+            </svg>
+
+            @for (item of items(); track item.entry.id) {
+              @let entry = item.entry;
+              @let rect = layout().rects.get(entry.id)!;
+              <div
+                class="node"
+                role="treeitem"
+                [ngxOrgNodeHost]="entry.id"
+                [class.selected]="item.context.selected"
+                [class.movable]="movable()"
+                [class.moving]="movingIds().has(entry.id)"
+                [class.drop-inside]="
+                  dropPlace()?.place === 'inside' && dropPlace()?.id === entry.id
+                "
+                [style.inset-inline-start.px]="rect.x"
+                [style.top.px]="rect.y"
+                [attr.data-node-id]="entry.id"
+                [attr.tabindex]="entry.id === tabStop() ? 0 : -1"
+                [attr.aria-labelledby]="uid + '-' + entry.order"
+                [attr.aria-level]="entry.level + 1"
+                [attr.aria-posinset]="entry.position + 1"
+                [attr.aria-setsize]="entry.siblings.length"
+                [attr.aria-busy]="item.loading === 'loading' ? true : null"
+                [attr.aria-expanded]="item.isExpandable ? !item.context.collapsed : null"
+                [attr.aria-selected]="selectionMode() === 'none' ? null : item.context.selected"
+                (click)="onClick($event, entry)"
+                (keydown)="onKeydown($event, entry)"
+              >
+                <div data-ngx-org-content [id]="uid + '-' + entry.order">
+                  @if (cardTemplate(); as card) {
+                    <ng-container
+                      [ngTemplateOutlet]="card.template"
+                      [ngTemplateOutletContext]="item.context"
+                    />
+                  } @else {
+                    <ngx-org-default-card [node]="entry.node" />
+                  }
+                </div>
+                @if (item.isExpandable && collapsible()) {
+                  <button
+                    type="button"
+                    class="toggle"
+                    tabindex="-1"
+                    [class.loading]="item.loading === 'loading'"
+                    [class.horizontal]="direction() === 'horizontal'"
+                    [id]="uid + '-toggle-' + entry.order"
+                    [attr.aria-label]="item.toggleLabel"
+                    [attr.aria-labelledby]="
+                      uid + '-toggle-' + entry.order + ' ' + uid + '-' + entry.order
+                    "
+                    [attr.data-symbol]="item.toggleSymbol"
+                    (click)="onToggleClick(entry)"
+                  ></button>
+                }
+              </div>
+            }
+            @if (dropLine(); as line) {
+              <div
+                class="drop-line"
+                aria-hidden="true"
+                [style.inset-inline-start.px]="line.x"
+                [style.top.px]="line.y"
+                [style.width.px]="line.width"
+                [style.height.px]="line.height"
+              ></div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+    @if (movable()) {
+      <div #dragLayer class="drag-layer" aria-hidden="true"></div>
+    }
+    @if (zoomControls()) {
+      <div class="zoom-controls" role="group" [attr.aria-label]="text().zoom">
+        <button
+          type="button"
+          [attr.aria-label]="text().zoomOut"
+          [attr.aria-disabled]="appliedZoom() <= minZoom()"
+          (click)="zoomOut()"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
+        </button>
+        <button
+          type="button"
+          [attr.aria-label]="text().zoomIn"
+          [attr.aria-disabled]="appliedZoom() >= maxZoom()"
+          (click)="zoomIn()"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" /></svg>
+        </button>
+        <button type="button" [attr.aria-label]="text().fit" (click)="fit()">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4" />
+          </svg>
+        </button>
+      </div>
+    }
+  </div>
+}
+<div class="status" [class.banner]="isChoosingPlace()">
+  <span role="status">{{ status() }}</span>
+  @if (isChoosingPlace()) {
+    <button type="button" (click)="cancelMove()">{{ text().cancel }}</button>
+  }
+</div>

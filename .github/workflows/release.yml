@@ -1,0 +1,37 @@
+name: Release
+
+# Publishes to npm when a version tag such as v2.0.0-beta.1 is pushed. Needs this workflow to be
+# set up as a trusted publisher in the package's settings on npmjs.com, so no token is stored here.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check that the tag matches the package version
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm test:browser
+      - run: pnpm build
+      # Pre-releases go to the "next" tag, so a plain "npm install" keeps giving the stable version.
+      - name: Publish
+        run: |
+          case "$GITHUB_REF_NAME" in
+            *-*) npm publish ./dist --tag next ;;
+            *) npm publish ./dist ;;
+          esac
