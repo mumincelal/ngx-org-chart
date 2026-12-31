@@ -1,7 +1,8 @@
 name: Release
 
-# Publishes to npm when a version tag such as v2.0.0-beta.1 is pushed. Needs this workflow to be
-# set up as a trusted publisher in the package's settings on npmjs.com, so no token is stored here.
+# Stages a version on npm when a tag such as v2.0.0-beta.1 is pushed. It goes live once a maintainer
+# approves it on npmjs.com, or with "npm stage approve". Needs this workflow to be set up as a
+# trusted publisher in the package's settings on npmjs.com, so no token is stored here.
 on:
   push:
     tags: ['v*']
@@ -29,9 +30,9 @@ jobs:
       - run: pnpm test:browser
       - run: pnpm build
       # Pre-releases go to the "next" tag, so a plain "npm install" keeps giving the stable version.
-      - name: Publish
+      - name: Stage for approval
         run: |
           case "$GITHUB_REF_NAME" in
-            *-*) npm publish ./dist --tag next ;;
-            *) npm publish ./dist ;;
+            *-*) npm stage publish ./dist --tag next ;;
+            *) npm stage publish ./dist ;;
           esac

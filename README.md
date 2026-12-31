@@ -65,7 +65,7 @@ ngx-org-chart draws people, teams, departments or any other hierarchy. Give it y
 ### 1. Install
 
 ```sh
-npm install ngx-org-chart@next
+npm install ngx-org-chart
 ```
 
 | ngx-org-chart | Angular   |
