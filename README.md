@@ -31,8 +31,6 @@
 
 ngx-org-chart draws people, teams, departments or any other hierarchy. Give it your data and you get a chart that people can collapse, search, zoom, rearrange and save as a file, with a mouse, a finger or only a keyboard.
 
-> **Version 2 is in beta.** It is a complete rewrite for current versions of Angular. Please [report](https://github.com/mumincelal/ngx-org-chart/issues) what does not work for you.
-
 ## Features
 
 **Show any hierarchy**
@@ -72,7 +70,7 @@ npm install ngx-org-chart@next
 
 | ngx-org-chart | Angular   |
 | ------------- | --------- |
-| 2.x (beta)    | 21 and 22 |
+| 2.x           | 21 and 22 |
 | 1.x           | 8         |
 
 ### 2. Add a chart
